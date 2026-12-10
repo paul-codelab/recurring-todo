@@ -404,6 +404,30 @@ textarea.inp{resize:vertical;min-height:60px}
 .tm-add{display:flex;gap:8px;margin-top:14px}
 .tm-add .inp{flex:1;min-width:0}
 .tm-empty{color:var(--text-3);font-size:13px;margin:4px 0}
+.cv-steps{margin:0 0 14px;padding-left:20px;color:var(--text-2);font-size:13.5px;line-height:1.9}
+.cv-drop{border:2px dashed var(--line-3);border-radius:var(--r-m);padding:26px 16px;text-align:center;color:var(--text-3);font-size:13.5px;line-height:2;transition:.15s}
+.cv-drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.cv-help{margin-top:12px;font-size:12.5px;color:var(--text-2);line-height:1.7}
+.cv-help table,.cv-table{width:100%;border-collapse:collapse}
+.cv-help td,.cv-help th{border-bottom:1px solid var(--line-2);padding:5px 6px;text-align:left;vertical-align:top}
+.cv-help th{white-space:nowrap;color:var(--text)}
+.cv-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cv-sum span{padding:4px 10px;border-radius:99px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line-2)}
+.cv-sum .ok{color:#16a34a;border-color:rgba(22,163,74,.35)}
+.cv-sum .bad{color:var(--danger);border-color:rgba(220,38,38,.35)}
+.cv-wrap{max-height:46vh;overflow:auto;border:1px solid var(--line-2);border-radius:var(--r-m)}
+.cv-table{font-size:12.5px}
+.cv-table th{position:sticky;top:0;background:var(--surface-2);text-align:left;padding:7px 8px;font-weight:600;white-space:nowrap;z-index:1}
+.cv-table td{padding:6px 8px;border-top:1px solid var(--line-2);vertical-align:top}
+.cv-table tr.err td{background:rgba(220,38,38,.06)}
+.cv-table tr.skip td{opacity:.5}
+.cv-table .st{white-space:nowrap}
+.cv-table .msg{display:block;font-size:11.5px;color:var(--text-3);white-space:normal}
+.cv-table tr.err .msg{color:var(--danger)}
+.cv-opt{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:13px;color:var(--text-2)}
+.cv-table td:nth-child(2){min-width:5em}
+@media (max-width:560px){.cv-table .c-opt{display:none}.cv-table th,.cv-table td{padding:6px 5px}}
+.cv-link{background:none;border:0;color:var(--accent);font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
 .m-sub-list{display:flex;flex-direction:column;gap:0;max-height:190px;overflow-y:auto;margin-bottom:8px}
 .modal .sub-item:hover{background:var(--surface-2)}
 
@@ -702,6 +726,50 @@ textarea.inp{resize:vertical;min-height:60px}
   </div>
 </div>
 
+<!-- ============ CSV 批次新增 ============ -->
+<div class="overlay hidden" id="csvModal" style="z-index:65">
+  <div class="modal" style="max-width:760px" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>從 Excel／CSV 批次新增</h2>
+      <button class="icobtn" id="cvClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="cvStart">
+        <ol class="cv-steps">
+          <li>下載範本，用 Excel 開啟，<b>一列填一件事</b>（範例列可以直接改掉）。</li>
+          <li>填好後「另存新檔」，存檔類型選 <b>CSV UTF-8（逗號分隔）</b>。選一般的「CSV（逗號分隔）」也可以。</li>
+          <li>把 CSV 檔拖進下面的框。匯入前會先讓你確認，新增的事項會<b>加在現有清單後面</b>，不會覆蓋原本的資料。</li>
+        </ol>
+        <div class="cv-drop" id="cvDrop">把 CSV 檔拖到這裡<br>或<br><button class="btn btn-sm btn-primary" id="cvPick">選擇檔案…</button></div>
+        <div class="bk-actions" style="margin-top:12px">
+          <button class="btn btn-sm" id="cvTpl">下載範本（CSV）</button>
+          <button class="btn btn-sm" id="cvHelpBtn">欄位怎麼填？</button>
+        </div>
+        <div class="cv-help hidden" id="cvHelp">
+          <table>
+            <tr><th>標題</th><td><b>必填。</b>事項名稱。</td></tr>
+            <tr><th>週期</th><td>不重複／每天／每週／每月／每年。空白視為不重複。每季、每半年請拆成多列「每年」。</td></tr>
+            <tr><th>月、日</th><td>每年任務填月和日（例如 10、21）；每月任務只填日（1～31，或「月底」）。</td></tr>
+            <tr><th>星期</th><td>每週任務用，例如「一、四」「五」「日」。</td></tr>
+            <tr><th>到期日</th><td>不重複的事項填這裡，例如 2026/12/31（民國 115/12/31 也可以）。週期任務可空白，會自動算出下一次。</td></tr>
+            <tr><th>提前顯示天數</th><td>到期前幾天才出現在清單。空白用預設：每天 0、每週 3、每月 7、每年 30。</td></tr>
+            <tr><th>重要程度</th><td>高／中／低，空白為中。</td></tr>
+            <tr><th>標籤</th><td>多個用「、」或「;」隔開。還沒有的標籤會自動建立。</td></tr>
+            <tr><th>細項</th><td>多個用「;」隔開，或在同一格內換行（Alt+Enter）。</td></tr>
+            <tr><th>備註</th><td>選填。</td></tr>
+          </table>
+          <p style="margin:8px 0 0">欄位順序不限，只要第一列是欄位名稱就好。本工具「匯出 CSV」的檔案也可以直接匯入（已完成的事項會略過）。</p>
+        </div>
+      </div>
+      <div id="cvResult" class="hidden"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="cvCancel">取消</button>
+      <button class="btn btn-primary hidden" id="cvOk">新增</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 標籤管理 ============ -->
 <div class="overlay hidden" id="tagModal" style="z-index:70">
   <div class="modal" style="max-width:440px" role="dialog" aria-modal="true">
@@ -749,6 +817,14 @@ textarea.inp{resize:vertical;min-height:60px}
       </div>
 
       <div class="bk-card">
+        <h3>📥 從 Excel／CSV 批次新增</h3>
+        <p>例行工作很多時，先在 Excel 列好一張表再一次匯入，比一筆一筆新增快。新增的事項會加在現有清單後面，不會覆蓋原本的資料。</p>
+        <div class="bk-actions">
+          <button class="btn btn-sm" id="bkCsvIn">從 CSV 批次新增…</button>
+        </div>
+      </div>
+
+      <div class="bk-card">
         <h3>📍 目前資料存在哪裡</h3>
         <p id="bkWhere"></p>
       </div>
@@ -764,6 +840,7 @@ textarea.inp{resize:vertical;min-height:60px}
   </div>
 </div>
 <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+<input type="file" id="cvFile" accept=".csv,.txt,text/csv" class="hidden">
 
 <div class="toast-wrap" id="toastWrap"></div>
 
@@ -2053,6 +2130,342 @@ document.getElementById("bkWipe").onclick = function(){
 };
 
 /* ================================================================
+   CSV 批次新增（附加到現有清單，不取代）
+   ================================================================ */
+var CSV_COLS = [
+  ["title",   ["標題","主項目","事項","項目","名稱"]],
+  ["rec",     ["週期","重複週期","週期頻率","重複"]],
+  ["recMore", ["週期細節"]],
+  ["month",   ["月","月份"]],
+  ["day",     ["日","幾號"]],
+  ["wd",      ["星期","週幾","星期幾"]],
+  ["due",     ["到期日","完成期限","期限","截止日","日期"]],
+  ["lead",    ["提前顯示天數","提前天數","提前幾天"]],
+  ["prio",    ["重要程度","重要性","優先順序","優先"]],
+  ["tags",    ["標籤","分類標籤","分類"]],
+  ["subs",    ["細項","細項清單","拆解細項","細項範本"]],
+  ["useSubs", ["帶入細項"]],
+  ["note",    ["備註","說明"]],
+  ["status",  ["狀態"]],
+  ["include", ["是否納入","納入","匯入"]]
+];
+function csvNorm(h){ return String(h == null ? "" : h).replace(/[（(][^）)]*[）)]/g, "").replace(/[\s*＊]/g, ""); }
+function csvHeaderMap(row){
+  var map = {};
+  row.forEach(function(cell, i){
+    var n = csvNorm(cell);
+    CSV_COLS.forEach(function(c){ if(map[c[0]] === undefined && c[1].indexOf(n) >= 0) map[c[0]] = i; });
+  });
+  return map;
+}
+function decodeCSV(buf){
+  var bytes = new Uint8Array(buf);
+  try{ return new TextDecoder("utf-8", { fatal:true }).decode(bytes); }
+  catch(e){
+    // Excel 在繁中 Windows 存成一般「CSV（逗號分隔）」時是 Big5
+    try{ return new TextDecoder("big5").decode(bytes); }catch(e2){ return new TextDecoder("utf-8").decode(bytes); }
+  }
+}
+function parseCSV(text){
+  text = String(text).replace(/^﻿/, "");
+  var first = text.split(/\r?\n/)[0] || "";
+  function cnt(ch){ return first.split(ch).length - 1; }
+  var delim = ",";
+  if(cnt("\t") > cnt(delim)) delim = "\t";
+  if(cnt(";") > cnt(delim)) delim = ";";
+  var rows = [], row = [], cell = "", q = false, i, c;
+  for(i = 0; i < text.length; i++){
+    c = text.charAt(i);
+    if(q){
+      if(c === '"'){ if(text.charAt(i+1) === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += c;
+    }else if(c === '"' && cell === ""){ q = true; }
+    else if(c === delim){ row.push(cell); cell = ""; }
+    else if(c === "\n" || c === "\r"){
+      if(c === "\r" && text.charAt(i+1) === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    }
+    else cell += c;
+  }
+  if(cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+/* 回傳 Date；空白回 null；看不懂回 undefined */
+function csvDate(s){
+  s = String(s || "").trim().replace(/\s/g, "");
+  if(!s) return null;
+  var y, mo, d, m = s.match(/^(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?$/);
+  if(m){
+    y = +m[1]; mo = +m[2]; d = +m[3];
+    if(y < 100) y += 2000; else if(y < 1000) y += 1911;   // 115/12/31 視為民國
+  }else if((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))){
+    mo = +m[1]; d = +m[2]; y = +m[3];   // 英文版 Excel 的 月/日/年
+  }else{
+    m = s.match(/^(\d{1,2})[\/\-.月](\d{1,2})日?$/);
+    if(!m) return undefined;
+    mo = +m[1]; d = +m[2]; y = today().getFullYear();
+    if(new Date(y, mo-1, d) < today()) y++;
+  }
+  var dt = new Date(y, mo-1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d) return undefined;
+  return dt;
+}
+var CSV_WD = { "日":0, "天":0, "一":1, "二":2, "三":3, "四":4, "五":5, "六":6,
+               "0":0, "1":1, "2":2, "3":3, "4":4, "5":5, "6":6, "7":0 };
+function csvWeekdays(s){
+  s = String(s || "").replace(/星期|禮拜|週|周/g, "");
+  var out = [];
+  for(var i = 0; i < s.length; i++){
+    var k = CSV_WD[s.charAt(i)];
+    if(k !== undefined && out.indexOf(k) < 0) out.push(k);
+  }
+  return out;
+}
+function csvRec(s){
+  var t = String(s || "").replace(/\s/g, ""), m;
+  if(!t || /^(不重複|無|單次|一次|none)$/i.test(t)) return { type:"none", rest:"" };
+  if((m = t.match(/^(每天|每日|daily)(.*)$/i))) return { type:"daily", rest:m[2] };
+  if((m = t.match(/^(每週|每周|每星期|每禮拜|weekly)(.*)$/i))) return { type:"weekly", rest:m[2] };
+  if((m = t.match(/^(每月|monthly)(.*)$/i))) return { type:"monthly", rest:m[2] };
+  if((m = t.match(/^(每年|yearly|annually)(.*)$/i))) return { type:"yearly", rest:m[2] };
+  return null;
+}
+function csvBuildRow(get, lineNo, existing){
+  var r = { line:lineNo, title:get("title").trim(), errors:[], warns:[], task:null, dup:false, skip:"" };
+  if(!r.title){ r.skip = "blank"; return r; }
+  if(/已完成/.test(get("status"))){ r.skip = "done"; return r; }
+  if(/^(n|no|否|x|✕|不)$/i.test(get("include").trim())){ r.skip = "exclude"; return r; }
+  var rawRec = get("rec").trim();
+  var rec = csvRec(rawRec);
+  if(!rec){
+    r.errors.push(/季|半年|雙週|兩週|隔週/.test(rawRec)
+      ? "不支援「" + rawRec + "」，請拆成多列「每年」或「每月」"
+      : "看不懂週期「" + rawRec + "」，請填 不重複／每天／每週／每月／每年");
+    return r;
+  }
+  var rest = rec.rest + String(get("recMore")).replace(/\s/g, "");
+  var dueRaw = get("due").trim();
+  var due = csvDate(dueRaw);
+  if(due === undefined){ r.errors.push("到期日「" + dueRaw + "」看不懂，請寫成 2026/12/31"); return r; }
+  var R = blankRec(), t0 = today(), i, c;
+  R.type = rec.type; R.basis = "due"; R.until = null;
+  if(rec.type === "weekly"){
+    var wds = csvWeekdays(get("wd").trim() || rest);
+    if(!wds.length){
+      if(due) wds = [due.getDay()];
+      else { r.errors.push("每週任務請在「星期」填寫，例如：一、四"); return r; }
+    }
+    R.weekdays = wds;
+    if(!due){ for(i = 0; i < 7; i++){ c = new Date(t0); c.setDate(c.getDate()+i); if(wds.indexOf(c.getDay()) >= 0){ due = c; break; } } }
+  }else if(rec.type === "monthly"){
+    var ds = get("day").trim() || ((rest.match(/\d{1,2}|月底/) || [""])[0]);
+    var md = /月底|最後/.test(ds) ? 31 : (ds ? parseInt(ds, 10) : (due ? due.getDate() : NaN));
+    if(!(md >= 1 && md <= 31)){ r.errors.push(ds ? "「日」請填 1～31 或「月底」" : "每月任務請在「日」填幾號"); return r; }
+    R.monthDay = md;
+    if(!due){
+      for(i = 0; i < 2; i++){
+        var yy = t0.getFullYear() + Math.floor((t0.getMonth()+i) / 12), mm = (t0.getMonth()+i) % 12;
+        c = new Date(yy, mm, Math.min(md, lastDayOf(yy, mm)));
+        if(c >= t0){ due = c; break; }
+      }
+    }
+  }else if(rec.type === "yearly"){
+    var ms = get("month").trim(), dd = get("day").trim();
+    if((!ms || !dd) && rest){
+      var m3 = rest.match(/(\d{1,2})[\/\-.月](\d{1,2})/);
+      if(m3){ ms = ms || m3[1]; dd = dd || m3[2]; }
+    }
+    var M = ms ? parseInt(ms, 10) : (due ? due.getMonth()+1 : NaN);
+    var D = /月底/.test(dd) ? 31 : (dd ? parseInt(dd, 10) : (due ? due.getDate() : NaN));
+    if(!(M >= 1 && M <= 12) || !(D >= 1 && D <= 31)){ r.errors.push("每年任務請填「月」和「日」，或直接填到期日"); return r; }
+    R.month = M; R.day = D;
+    if(!due){
+      for(i = 0; i < 2; i++){
+        var y2 = t0.getFullYear() + i;
+        c = new Date(y2, M-1, Math.min(D, lastDayOf(y2, M-1)));
+        if(c >= t0){ due = c; break; }
+      }
+    }
+  }else if(rec.type === "daily"){
+    if(!due) due = new Date(t0);
+  }
+  var lead = LEAD_DEFAULT[rec.type] || 0, ls = get("lead").trim();
+  if(ls){
+    var ln = Number(ls);
+    if(ln >= 0 && ln <= 365 && Math.floor(ln) === ln) lead = ln;
+    else r.warns.push("提前顯示天數「" + ls + "」無效，改用預設 " + lead + " 天");
+  }
+  R.leadDays = lead;
+  var ps = get("prio").trim(), prio = "med";
+  if(/^(高|high|h|1)$/i.test(ps)) prio = "high";
+  else if(/^(低|low|l|3)$/i.test(ps)) prio = "low";
+  else if(ps && !/^(中|med|medium|m|2|普通)$/i.test(ps)) r.warns.push("重要程度「" + ps + "」看不懂，設為中");
+  var tags = cleanTags(get("tags").split(/[;；、,，\/\n]/));
+  var subs = /^(n|no|否)$/i.test(get("useSubs").trim()) ? [] :
+    get("subs").split(/[;；\n]|\s\/\s/).map(function(x){ return x.replace(/^\s*\[[ vVxX✓]?\]\s*/, "").trim(); })
+      .filter(function(x){ return x; });
+  if(due && due < t0) r.warns.push("到期日已過，會顯示為逾期");
+  var sf = null;
+  if(due && lead){ var sd = new Date(due); sd.setDate(sd.getDate() - lead); if(sd > t0) sf = iso(sd); }
+  r.dup = !!existing[r.title];
+  r.task = {
+    id: nid(), title: r.title.slice(0, 200), note: get("note").trim().slice(0, 500),
+    createdAt: Date.now(), dueDate: due ? iso(due) : null, showFrom: sf,
+    priority: prio, tags: tags, recurrence: R, done: false, completedAt: null,
+    subtasks: subs.map(function(x){ return { id:nid(), title:x.slice(0, 200), done:false }; })
+  };
+  return r;
+}
+function csvAnalyze(text){
+  var rows = parseCSV(text).filter(function(r){ return r.some(function(c){ return String(c).trim(); }); });
+  if(!rows.length) return { error:"檔案裡沒有資料" };
+  var hi = -1, map = null;
+  for(var i = 0; i < Math.min(rows.length, 5); i++){
+    var mp = csvHeaderMap(rows[i]);
+    if(mp.title !== undefined){ hi = i; map = mp; break; }
+  }
+  if(hi < 0) return { error:"找不到「標題」欄。第一列請放欄位名稱，至少要有「標題」。" };
+  var existing = {};
+  state.tasks.forEach(function(t){ if(!t.done) existing[t.title] = true; });
+  var out = [];
+  for(var j = hi + 1; j < rows.length; j++){
+    (function(row, line){
+      function get(k){ var idx = map[k]; return idx === undefined ? "" : String(row[idx] == null ? "" : row[idx]); }
+      out.push(csvBuildRow(get, line, existing));
+    })(rows[j], j + 1);
+  }
+  out = out.filter(function(r){ return r.skip !== "blank"; });
+  if(!out.length) return { error:"只有欄位名稱，下面沒有任何事項" };
+  return { rows: out };
+}
+
+var cv = null;   // { name, rows, skipDup }
+function openCsv(){
+  cv = null;
+  document.getElementById("cvStart").classList.remove("hidden");
+  document.getElementById("cvResult").classList.add("hidden");
+  document.getElementById("cvOk").classList.add("hidden");
+  document.getElementById("cvCancel").textContent = "取消";
+  document.getElementById("csvModal").classList.remove("hidden");
+}
+function closeCsv(){ document.getElementById("csvModal").classList.add("hidden"); cv = null; }
+function csvLoadFile(f){
+  if(!f) return;
+  if(/\.xlsx?$/i.test(f.name)){ toast("這是 Excel 檔。請在 Excel 用「另存新檔」存成 CSV 再匯入"); return; }
+  if(/\.json$/i.test(f.name)){ toast("JSON 備份請用「從 JSON 還原」"); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    var res = csvAnalyze(decodeCSV(fr.result));
+    if(res.error){ toast("無法匯入：" + res.error); return; }
+    cv = { name: f.name, rows: res.rows, skipDup: true };
+    renderCsv();
+  };
+  fr.onerror = function(){ toast("讀取檔案失敗"); };
+  fr.readAsArrayBuffer(f);
+}
+function csvWillAdd(){
+  if(!cv) return [];
+  return cv.rows.filter(function(r){ return r.task && !(cv.skipDup && r.dup); });
+}
+function renderCsv(){
+  var ok = 0, bad = 0, dup = 0, skipped = 0, sched = 0, newTags = [];
+  cv.rows.forEach(function(r){
+    if(r.skip) skipped++;
+    else if(r.errors.length) bad++;
+    else if(r.dup && cv.skipDup) dup++;
+    else {
+      ok++;
+      if(r.task.showFrom) sched++;
+      r.task.tags.forEach(function(t){ if(ALL_TAGS.indexOf(t) < 0 && newTags.indexOf(t) < 0) newTags.push(t); });
+    }
+  });
+  var dupAll = cv.rows.filter(function(r){ return r.dup && !r.errors.length && !r.skip; }).length;
+  var h = '<div class="cv-sum">' +
+    '<span class="ok">可新增 ' + ok + ' 筆</span>' +
+    (sched ? '<span>其中 ' + sched + ' 筆會先進「排程中」</span>' : '') +
+    (bad ? '<span class="bad">' + bad + ' 列有問題，會略過</span>' : '') +
+    (dup ? '<span>' + dup + ' 筆同名略過</span>' : '') +
+    (skipped ? '<span>' + skipped + ' 列不匯入（已完成或標示不納入）</span>' : '') +
+    (newTags.length ? '<span>新標籤：' + newTags.map(esc).join("、") + '</span>' : '') +
+    '</div>';
+  h += '<div class="cv-wrap"><table class="cv-table"><thead><tr><th>列</th><th>標題</th><th>週期</th><th>下次到期</th><th class="c-opt">標籤</th><th class="c-opt">細項</th><th>狀態</th></tr></thead><tbody>';
+  cv.rows.forEach(function(r){
+    var t = r.task, cls = "", st, msg = "";
+    if(r.skip){ cls = "skip"; st = "－ 不匯入"; msg = r.skip === "done" ? "已完成的事項" : "標示為不納入"; }
+    else if(r.errors.length){ cls = "err"; st = "✕ 略過"; msg = r.errors.join("；"); }
+    else if(r.dup && cv.skipDup){ cls = "skip"; st = "－ 同名略過"; msg = "清單中已有同名的未完成事項"; }
+    else { st = t.showFrom ? "✓ 排程中" : "✓ 新增"; msg = r.warns.join("；"); if(t.showFrom) msg = (msg ? msg + "；" : "") + t.showFrom + " 起顯示"; }
+    h += '<tr class="' + cls + '"><td>' + r.line + '</td><td>' + esc(r.title) + '</td>' +
+      '<td>' + (t ? esc(recLabel(t.recurrence) || "不重複") : "") + '</td>' +
+      '<td>' + (t && t.dueDate ? t.dueDate : (t ? "—" : "")) + '</td>' +
+      '<td class="c-opt">' + (t ? esc(t.tags.join("、")) : "") + '</td>' +
+      '<td class="c-opt">' + (t && t.subtasks.length ? t.subtasks.length : "") + '</td>' +
+      '<td class="st">' + st + (msg ? '<span class="msg">' + esc(msg) + '</span>' : '') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if(dupAll) h += '<label class="cv-opt"><input type="checkbox" id="cvSkipDup"' + (cv.skipDup ? " checked" : "") + '> 略過清單中已有的同名事項（' + dupAll + ' 筆）</label>';
+  h += '<p style="margin:10px 0 0;font-size:12.5px;color:var(--text-3)">檔案：' + esc(cv.name) + '　<button class="cv-link" id="cvAgain">重新選擇檔案</button></p>';
+  var box = document.getElementById("cvResult");
+  box.innerHTML = h;
+  box.classList.remove("hidden");
+  document.getElementById("cvStart").classList.add("hidden");
+  var okBtn = document.getElementById("cvOk");
+  okBtn.classList.remove("hidden");
+  okBtn.disabled = !ok;
+  okBtn.textContent = ok ? "新增 " + ok + " 筆" : "沒有可新增的事項";
+  var sd = document.getElementById("cvSkipDup");
+  if(sd) sd.onchange = function(){ cv.skipDup = this.checked; renderCsv(); };
+  document.getElementById("cvAgain").onclick = openCsv;
+}
+function csvCommit(){
+  var list = csvWillAdd();
+  if(!list.length) return;
+  snapshot();
+  var now = Date.now(), sched = 0, added = [];
+  list.forEach(function(r, i){
+    r.task.createdAt = now - (list.length - i);
+    if(r.task.showFrom) sched++;
+    r.task.tags.forEach(function(t){ if(ALL_TAGS.indexOf(t) < 0){ ALL_TAGS.push(t); added.push(t); } });
+    state.tasks.push(r.task);
+  });
+  save(); closeCsv(); clearFilters();
+  toast("已新增 " + list.length + " 筆" + (sched ? "（" + sched + " 筆在排程中）" : "") +
+        (added.length ? "，新標籤 " + added.length + " 個" : ""), "復原", restore);
+}
+function csvTemplate(){
+  var d = new Date(today()); d.setDate(d.getDate() + 45);
+  var one = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
+  var rows = [
+    ["標題","週期","月","日","星期","到期日","提前顯示天數","重要程度","標籤","細項","備註"],
+    ["續保汽車保險","每年","10","21","","","30","中","財務","比較報價;確認保障內容;完成付款","範例列，可直接改成自己的"],
+    ["繳信用卡費","每月","","23","","","3","高","財務","",""],
+    ["資源回收","每週","","","二、五","","","低","家庭","",""],
+    ["準備年度簡報","不重複","","","","" + one,"7","高","工作","蒐集資料;製作簡報;主管審閱",""]
+  ];
+  downloadText("﻿" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n"),
+    "todo-import-template.csv", "text/csv;charset=utf-8");
+}
+document.getElementById("bkCsvIn").onclick = function(){ closeData(); openCsv(); };
+document.getElementById("cvPick").onclick = function(){ document.getElementById("cvFile").click(); };
+document.getElementById("cvFile").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; csvLoadFile(f); };
+document.getElementById("cvTpl").onclick = csvTemplate;
+document.getElementById("cvHelpBtn").onclick = function(){ document.getElementById("cvHelp").classList.toggle("hidden"); };
+document.getElementById("cvClose").onclick = closeCsv;
+document.getElementById("cvCancel").onclick = closeCsv;
+document.getElementById("cvOk").onclick = csvCommit;
+document.getElementById("csvModal").onclick = function(e){ if(e.target === this) closeCsv(); };
+(function(){
+  var modal = document.getElementById("csvModal"), drop = document.getElementById("cvDrop");
+  modal.addEventListener("dragover", function(e){ e.preventDefault(); if(!cv) drop.classList.add("over"); });
+  modal.addEventListener("dragleave", function(e){ if(e.target === drop) drop.classList.remove("over"); });
+  modal.addEventListener("drop", function(e){
+    e.preventDefault(); drop.classList.remove("over");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    csvLoadFile(f);
+  });
+})();
+
+/* ================================================================
    標籤管理
    ================================================================ */
 function syncTagsFromTasks(){
@@ -2166,6 +2579,7 @@ document.addEventListener("keydown", function(e){
       document.getElementById("confirmModal").classList.add("hidden"); cfFn = null;
     }
     else if(!document.getElementById("tagModal").classList.contains("hidden")) closeTags();
+    else if(!document.getElementById("csvModal").classList.contains("hidden")) closeCsv();
     else if(!document.getElementById("taskModal").classList.contains("hidden")) closeModal();
     else if(!document.getElementById("dataModal").classList.contains("hidden")) closeData();
     else if(!document.getElementById("confirmModal").classList.contains("hidden")){

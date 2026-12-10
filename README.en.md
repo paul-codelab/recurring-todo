@@ -30,6 +30,7 @@ This tool's answer is **recurrence hibernation**: when you complete a recurring 
 - **Recurrence hibernation** — upcoming occurrences wait in "Scheduled" and reappear automatically when it's time, marked 🆕 so you notice them.
 - **Checklists** — break any task into steps; for recurring tasks the checklist resets each cycle.
 - **Status filters** — All / Overdue / Today / Next 7 days / No due date / Scheduled. Overdue tasks always stay on top.
+- **Bulk add from Excel / CSV** — list your routines in a spreadsheet and import them in one go. A preview flags any problem rows first, and imported tasks are appended to your list without replacing anything.
 - **Custom tags** — add, rename (applied to every task), reorder and delete. Tags are included in backups.
 - **Priority and search** — search also covers completed tasks and checklist items.
 - **Completed history** — see which steps you ticked last time, and repeat a task with one click.
@@ -41,6 +42,10 @@ This tool's answer is **recurrence hibernation**: when you complete a recurring 
 **Add / edit a task** — due date, how many days ahead it should appear, priority, tags, recurrence (yearly by month and day, with the choice of calculating from the due date or the completion date) and checklist.
 
 <img src="screenshots/screenshot-edit.png" alt="Edit task" width="480">
+
+**Bulk add from Excel / CSV** — fill in [匯入範本.xlsx](匯入範本.xlsx) (the import template; its headers are in Chinese), save it as CSV, then drag it into "💾 資料 → 從 CSV 批次新增" (Data → Bulk add from CSV). Problem rows are highlighted with the reason before anything is added.
+
+<img src="screenshots/screenshot-import.png" alt="Bulk add from CSV" width="560">
 
 **Manage tags** — add, rename (applied to all tasks), reorder, delete.
 
@@ -69,6 +74,8 @@ Everything is stored **only in your own browser** (localStorage). Nothing is upl
 **Use it locally:** download `index.html` and open it in Chrome or Edge.
 
 On first launch the app loads some sample tasks. When you're done exploring, open the "💾 資料" (Data) panel and click "清空資料" (Clear data) at the bottom to start fresh.
+
+Have lots of routines? Download [匯入範本.xlsx](匯入範本.xlsx), put one task per row, save as **CSV UTF-8**, and import it via "💾 資料 → 從 CSV 批次新增".
 
 > **Tip:** When opened from your disk (`file://`), all local pages share the same storage. If you make your own modified copy, change the `KEY` constant in the code so the two versions don't overwrite each other's data.
 
